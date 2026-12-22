@@ -1,16 +1,6 @@
-/* =========================================================
-   🔑 설정 파일 (이 파일에서 고칠 곳은 딱 2군데)
-   ---------------------------------------------------------
-   1) APPS_SCRIPT_URL : 새 Apps Script를 배포하고 받은 주소 (…/exec 로 끝남)
-   2) CONTACT_EMAIL   : 개인정보 안내 페이지에 보일 문의 이메일
-
-   ⚠ 여기는 누구나 볼 수 있는 파일입니다.
-     클라이언트 보안 비밀번호, 가입 코드는 절대 여기에 적지 마세요.
-   ========================================================= */
 window.PHOTOBOOTH_CONFIG = {
-  APPS_SCRIPT_URL: "",               // ← 1) 따옴표 안에 붙여넣기
-  CONTACT_EMAIL: "",                 // ← 2) 따옴표 안에 적기
-
-  BOOTH_PASSWORD: "8282",            // 부스 모드 비밀번호 (주소를 비워 두었을 때만 쓰임)
-  SAVE_ONLY: false                   // false: 선생님께 보내기 사용
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzsAhNAw0AU6qeI1fnpHi_zzPdwux4EdN9dgUDiJPQ8HZitWAejumRNJ1whnsU6u6gQ/exec",
+  CONTACT_EMAIL: "",                 // 개인정보 안내에 보일 문의 이메일 (따옴표 안에 적기)
+  BOOTH_PASSWORD: "8282",            // 서버를 연결하면 쓰이지 않음
+  SAVE_ONLY: false
 };
