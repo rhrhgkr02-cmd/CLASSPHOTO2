@@ -194,18 +194,12 @@
           </div>
           <div id="gAccount" class="g-account" hidden><span>연결됨 · <b id="gEmail"></b></span><button class="text-btn" id="gSwitch" type="button">로그아웃</button></div>
           <p id="tLoginHint">비밀번호를 입력하세요.</p>
-          <div class="room-chips" id="tRoomChips" hidden></div>
-          <div class="field" id="tRoomWrap" hidden><label for="tRoom">방 이름</label>
-            <input class="text-input plain" id="tRoom" type="text" maxlength="30" placeholder="예) 2학년 3반 김선생" autocomplete="username" /></div>
-          <div class="field"><label for="tPw">비밀번호</label>
+          <div class="field" id="tPwWrap"><label for="tPw">비밀번호</label>
             <input class="text-input plain" id="tPw" type="password" placeholder="비밀번호" autocomplete="current-password" /></div>
-          <div class="field" id="tPw2Wrap" hidden><label for="tPw2">비밀번호 확인</label>
-            <input class="text-input plain" id="tPw2" type="password" placeholder="한 번 더 입력" autocomplete="new-password" /></div>
-          <div class="field" id="tInviteWrap" hidden><label for="tInvite">가입 코드</label>
+          <div class="field" id="tInviteWrap" hidden><label for="tInvite">관리자 코드</label>
             <input class="text-input plain" id="tInvite" type="text" placeholder="관리자 선생님께 받은 코드" autocomplete="off" /></div>
           <button class="btn btn-primary btn-lg" id="tLoginBtn" type="submit">입장하기</button>
           <p class="gate-error" id="tLoginErr" role="alert"></p>
-          <button class="text-btn" id="tSwitch" type="button" hidden>처음이세요? 새 방 만들기 →</button>
           <button class="text-btn" id="tLoginBack" type="button">← 처음으로</button>
         </form>
       </div>
@@ -236,7 +230,7 @@
         </div>
         <div class="code-actions">
           <button class="btn btn-pink btn-lg" id="tNewCode" type="button">＋ 새 코드 만들기 (48시간)</button>
-          <p class="code-help">코드는 여러 개 만들 수 있고, 각각 48시간 동안 쓸 수 있어요.<br>반·시간대별로 코드를 나눠 써도 좋아요.</p>
+          <p class="code-help">코드는 3개까지 만들 수 있고, 각각 48시간 동안 쓸 수 있어요.<br>반·시간대별로 코드를 나눠 써도 좋아요.</p>
         </div>
         <div class="code-list-wrap">
           <p class="code-list-head" id="tCodeListHead" hidden>보관 중인 코드 · 눌러서 불러오기 / 삭제</p>

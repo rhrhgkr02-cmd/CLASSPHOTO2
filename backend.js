@@ -79,7 +79,6 @@ export const google = {
     ss.set('cpd_google', { s: j.session, email: j.email });
     return j;
   },
-  async rooms() { return (await call('rooms', { s: google.account()?.s })).rooms; },
   async logout() { const a = google.account(); google.forget(); if (a) await call('logout', { s: a.s }).catch(() => {}); },
   async disconnect(auth) { await call('disconnect', auth); google.forget(); }
 };
@@ -174,8 +173,7 @@ export const outbox = {
 /* auth = { s: 로그인, room: 방ID, k: 방 열쇠 } — 선생님 기능은 모두 이걸 함께 보냄 */
 const remote = {
   checkCode: (code, key) => call('checkCode', { code, key }),
-  createRoom: (name, password, invite) => call('createRoom', { s: google.account()?.s, name, password, invite }),
-  login: ({ name, password }) => call('login', { s: google.account()?.s, name, password }),
+  enter: invite => call('enter', { s: google.account()?.s, invite }, 120000),   // 내 방으로 입장 (없으면 자동으로 만들어짐)
   createCode: auth => call('createCode', auth),
   deleteCode: (auth, code) => call('deleteCode', { ...auth, code }),
   deletePhoto: (auth, id) => call('deletePhoto', { ...auth, id }),
@@ -243,7 +241,7 @@ const localCodes = () => {
 const saveCodes = list => { ls.set('cpd_test_codes', list); ls.del('cpd_test_active'); };
 const checkPw = a => { const pw = typeof a === 'object' && a ? a.password : a; if (pw !== TEST_PASSWORD) throw fail('WRONG_PASSWORD'); };
 const LOCAL_ROOM = { id: 'local', name: '이 기기' };
-const MAX_CODES = 10;
+const MAX_CODES = 3;
 const local = {
   async checkCode(code) { const c = localCodes().find(c => c.code === String(code)); if (!c) throw fail('BAD_CODE'); return { ok: true, expiresAt: c.expiresAt }; },
   async upload({ code, blob, layout, style, copies }) {
@@ -312,16 +310,13 @@ export function errorText(err) {
     case 'QUOTA': return '오늘 서버가 처리할 수 있는 양을 다 썼어요. 선생님께 알려 주세요.';
     case 'TOO_MANY_UPLOADS': return '한꺼번에 사진이 너무 많이 왔어요. 조금 뒤에 다시 보내 주세요.';
     case 'IN_PROGRESS': return '사진을 저장하고 있어요. 잠시만 기다려 주세요.';
-    case 'WRONG_PASSWORD': return MODE === 'remote' ? '방 이름이나 비밀번호가 맞지 않아요.' : '비밀번호가 맞지 않아요.';
-    case 'BAD_INVITE': return '가입 코드가 맞지 않아요. 관리자 선생님께 확인해 주세요.';
-    case 'ROOM_EXISTS': return '이미 있는 방 이름이에요. 다른 이름을 써 주세요. (내 방이면 [입장하기]로)';
-    case 'BAD_ROOM_NAME': return '방 이름은 2~30글자로 정해 주세요.';
-    case 'WEAK_PASSWORD': return '비밀번호는 4자 이상으로 정해 주세요.';
+    case 'WRONG_PASSWORD': return '비밀번호가 맞지 않아요.';
+    case 'BAD_INVITE': return '관리자 코드가 맞지 않아요. 대문자·소문자까지 확인해 주세요.';
     case 'BUSY': return '사용자가 많아 잠시 바빠요. 몇 초 뒤 다시 눌러 주세요.';
     case 'NOT_SETUP': return '서버 준비가 아직 안 됐어요. 관리자 선생님께 알려 주세요. (setup 실행 필요)';
     case 'NETWORK': return '인터넷 연결을 확인해 주세요. (와이파이)';
     case 'BAD_IMAGE': return '사진 파일에 문제가 있어요. 다시 시도해 주세요.';
-    case 'TOO_MANY_CODES': return '코드는 최대 10개까지 만들 수 있어요. 안 쓰는 코드를 삭제해 주세요.';
+    case 'TOO_MANY_CODES': return '코드는 최대 3개까지 만들 수 있어요. 안 쓰는 코드를 삭제해 주세요.';
     case 'NOT_FOUND': return '이미 삭제된 사진이에요.';
     default: return '잠시 문제가 생겼어요. 다시 시도해 주세요.';
   }

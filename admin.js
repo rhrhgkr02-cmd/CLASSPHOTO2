@@ -1,7 +1,7 @@
 /* =========================================================
    PHOTO BOOTH ✦ 선생님 모드 (admin.js)
-   - Google 계정 연결 → 방 이름·비밀번호 입장 → 입장 코드(4자리, 각 48시간)·QR 만들기 · 불러오기 · 삭제
-   - 여러 선생님이 각자 '방'을 만들어 사용 (자기 방 사진만 보임)
+   - Google 로그인 → (처음 한 번) 관리자 코드 → 방과 첫 입장 코드 자동 생성 → 코드(4자리, 각 48시간)·QR 만들기 · 불러오기 · 삭제
+   - 선생님마다 방이 하나씩 자동으로 생김 (자기 방 사진만 보임)
    - 학생이 보낸 사진을 8초마다 확인해서 보여줌
    - [원본 다운로드] [바로 인쇄] [인쇄 완료 표시] [사진 삭제] [A4로 모아 인쇄]
    ========================================================= */
@@ -13,6 +13,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const LAYOUT_NAME = { strip4: '세로 4컷', postcard: '엽서형 4컷', mini3: '미니 3컷' };
 const PRINT_SIZE = { strip4: ['2in', '6in'], postcard: ['4in', '6in'], mini3: ['2in', '4.73in'] };
 const POLL_MS = 8000;
+const CODE_LIMIT = 3;            // 방 하나에서 동시에 쓸 수 있는 입장 코드 수
 /* A4 모아찍기: 실제 크기 그대로, 자르기 쉬운 배치 (단위 mm, A4 = 210×297)
    세로 4컷(2×6in)  → 눕혀서 한 장에 5개
    엽서형(4×6in)    → 눕혀서 한 장에 2개
@@ -28,7 +29,6 @@ let auth = null;          // { s: 로그인, room: 방ID, name: 방 이름, k: �
 let timer = null, filter = 'all', items = [], codes = [], firstLoad = true, armed = null, ver = null, busy = false;
 let viewCode = null;      // 불러온(보고 있는) 코드. null = 가장 최근 코드
 let codeFilter = 'all';   // 'all' | '1234' : 사진 목록을 코드별로 보기
-let formMode = 'login';   // 'login' | 'signup'
 const armTimers = {};
 const seen = new Set(), cards = new Map();
 const selected = new Set();   // A4 모아찍기용으로 선택한 사진 id
@@ -38,98 +38,77 @@ const sess = {
   set(v) { try { v ? sessionStorage.setItem('cpd_tauth', JSON.stringify(v)) : sessionStorage.removeItem('cpd_tauth'); } catch (e) {} }
 };
 
-/* ---------- 입장 / 새 방 만들기 ---------- */
+/* ---------- 입장 (Google 로그인만 하면 내 방으로 바로) ---------- */
 export function enterTeacherLogin() {
   const saved = sess.get();
   if (saved) { auth = saved; ui.show('teacher'); return; }
-  ['#tRoom', '#tPw', '#tPw2', '#tInvite'].forEach(s => { $(s).value = ''; });
-  setFormMode('login');
-  if (MODE === 'remote' && google.account()) loadRooms();
-  else if (MODE !== 'remote') setTimeout(() => $('#tPw').focus(), 100);
+  $('#tPw').value = ''; $('#tInvite').value = '';
+  if (MODE !== 'remote') { setStep('local'); setTimeout(() => $('#tPw').focus(), 100); return; }
+  if (google.account()) enterRoom(); else setStep('google');
 }
-/* ---------- Google 연결 ---------- */
-let rooms = null;
+/* step: google(로그인 전) · wait(들어가는 중) · invite(관리자 코드 입력) · local(부스 모드 비밀번호) */
+function setStep(step, error = '') {
+  const acc = google.account(), form = step === 'invite' || step === 'local';
+  $('#gStep').hidden = step !== 'google';
+  $('#gAccount').hidden = step !== 'invite'; $('#gEmail').textContent = acc?.email || 'Google 계정';
+  $('#tPwWrap').hidden = step !== 'local'; $('#tInviteWrap').hidden = step !== 'invite';
+  $('#tLoginBtn').hidden = !form; $('#tLoginBtn').disabled = false; $('#tLoginBtn').textContent = step === 'invite' ? '시작하기' : '입장하기';
+  $('#tLoginHint').hidden = step === 'google';
+  $('#tLoginHint').textContent = step === 'invite' ? '관리자 선생님께 받은 코드를 입력하세요. 처음 한 번만 입력하면 돼요.'
+    : step === 'wait' ? '내 방으로 들어가고 있어요…' : TEST_PASSWORD === '0000' ? '처음 비밀번호는 0000 이에요. (config.js에서 바꿀 수 있어요)' : '비밀번호를 입력하세요.';
+  $('#tLoginErr').textContent = error;
+  if (step === 'invite') setTimeout(() => $('#tInvite').focus(), 100);
+}
 async function startGoogle(consent) {
   const btns = [$('#gBtn'), $('#tReconnect')]; btns.forEach(b => { b.disabled = true; });
   $('#gBtn').textContent = 'Google로 이동하는 중…'; $('#tLoginErr').textContent = '';
   try { await google.start(consent === true); }
-  catch (e) { $('#tLoginErr').textContent = errorText(e); ui.toast(errorText(e)); $('#gBtn').textContent = 'Google 계정으로 계속하기'; btns.forEach(b => { b.disabled = false; }); }
+  catch (e) { $('#tLoginErr').textContent = errorText(e); ui.toast(errorText(e)); resetGoogleBtn(); }
 }
+function resetGoogleBtn() { $('#gBtn').textContent = 'Google 계정으로 계속하기'; $('#gBtn').disabled = $('#tReconnect').disabled = false; }
 /* Google 화면에서 돌아왔을 때 */
 export async function googleReturn(params) {
-  const prev = sess.get(), before = google.account();             // '다시 연결'이면 보던 방을 기억
-  auth = null; sess.set(null); ui.show('tlogin');
-  $('#gBtn').disabled = true; $('#gBtn').textContent = '연결을 확인하는 중…';
-  try {
-    const j = await google.finish(params);
-    rooms = j.rooms;
-    ui.toast('Google 계정이 연결되었어요 ✦');
-    $('#tReconnect').disabled = false;
-    if (prev && before && before.email === j.email) { sess.set(prev); setFormMode('login'); $('#gBtn').disabled = false; ui.show('teacher'); return; }
-    setFormMode(rooms.length ? 'login' : 'signup');
-  } catch (e) {
+  auth = null; sess.set(null); google.forget(); ui.show('tlogin');
+  $('#gBtn').disabled = true; $('#gBtn').textContent = '로그인을 확인하는 중…';
+  try { await google.finish(params); }
+  catch (e) {
     if (e.code === 'NEED_CONSENT') return startGoogle(true);      // 허락을 한 번 더 받아야 하는 경우
-    setFormMode('login'); $('#tLoginErr').textContent = errorText(e);
+    resetGoogleBtn(); setStep('google', errorText(e)); return;
   }
-  $('#gBtn').disabled = false; $('#gBtn').textContent = 'Google 계정으로 계속하기';
+  resetGoogleBtn(); enterRoom();
 }
-async function loadRooms() {
-  try { rooms = await google.rooms(); if (!rooms.length) setFormMode('signup'); else renderRooms(); }
-  catch (e) { if (e.code === 'NO_SESSION') { google.forget(); setFormMode('login'); } $('#tLoginErr').textContent = errorText(e); }
-}
-function renderRooms() {
-  const box = $('#tRoomChips'), show = MODE === 'remote' && !!google.account() && formMode === 'login' && !!rooms?.length;
-  box.hidden = !show; box.innerHTML = ''; if (!show) return;
-  rooms.slice(0, 12).forEach(r => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.textContent = r.name;
-    b.classList.toggle('on', $('#tRoom').value === r.name);
-    b.addEventListener('click', () => { $('#tRoom').value = r.name; renderRooms(); $('#tPw').focus(); });
-    box.appendChild(b);
-  });
-}
-function setFormMode(m) {
-  formMode = m;
-  const remote = MODE === 'remote', signup = m === 'signup';
-  $('#tLoginErr').textContent = '';
-  const linked = !remote || !!google.account();            // Google 연결 전에는 방 입력칸을 숨김
-  $('#gStep').hidden = linked; $('#gAccount').hidden = !remote || !linked;
-  $('#gEmail').textContent = google.account()?.email || 'Google 계정';
-  $('#tLoginHint').hidden = !linked; $('#tPw').closest('.field').hidden = !linked; $('#tLoginBtn').hidden = !linked;
-  $('#tRoomWrap').hidden = !remote || !linked;
-  $('#tPw2Wrap').hidden = !signup || !linked; $('#tInviteWrap').hidden = !signup || !linked;
-  $('#tSwitch').hidden = !remote || !linked;
-  $('#tFormTitle').textContent = signup ? '새 방 만들기' : '선생님 모드';
-  $('#tLoginBtn').textContent = signup ? '방 만들고 입장하기' : '입장하기';
-  $('#tSwitch').textContent = signup ? '← 이미 방이 있어요 (입장하기)' : '처음이세요? 새 방 만들기 →';
-  $('#tPw').placeholder = signup ? '비밀번호 (4자 이상)' : '비밀번호';
-  $('#tLoginHint').textContent = !remote
-    ? (TEST_PASSWORD === '0000' ? '처음 비밀번호는 0000 이에요. (config.js에서 바꿀 수 있어요)' : '비밀번호를 입력하세요.')
-    : signup ? '방 이름과 비밀번호를 정해 주세요. 가입 코드는 관리자 선생님께 받으세요.' : '내 방 이름과 비밀번호를 입력하세요.';
-  renderRooms();
+let entering = false;
+async function enterRoom(invite) {
+  if (entering) return;
+  entering = true;
+  if (invite) { $('#tLoginBtn').disabled = true; $('#tLoginBtn').textContent = '방을 만드는 중…'; $('#tLoginErr').textContent = ''; } else setStep('wait');
+  try {
+    const j = await backend.enter(invite), acc = google.account();
+    if (!acc) return;                                             // 기다리는 동안 로그아웃한 경우
+    auth = { s: acc.s, room: j.room.id, name: j.room.name, k: j.k }; sess.set(auth);
+    $('#tInvite').value = '';
+    if (document.body.dataset.screen !== 'tlogin') return;        // 기다리는 동안 다른 화면으로 간 경우
+    if (j.isNew) ui.toast('방과 첫 입장 코드가 만들어졌어요 ✦');
+    ui.show('teacher');
+  } catch (e) {
+    if (e.code === 'NEED_INVITE') setStep('invite');
+    else if (e.code === 'BAD_INVITE') { setStep('invite', errorText(e)); $('#tInvite').select(); }
+    else if (e.code === 'DRIVE_DISCONNECTED') { google.logout(); setStep('google', 'Google Drive 연결이 끊겼어요. 다시 로그인해 주세요.'); }
+    else if (e.code === 'NO_SESSION') { google.forget(); setStep('google', errorText(e)); }
+    else setStep(invite ? 'invite' : 'google', errorText(e));
+  } finally { entering = false; }
 }
 async function login(e) {
   e.preventDefault();
-  const name = $('#tRoom').value.trim(), password = $('#tPw').value;
-  const err = t => { $('#tLoginErr').textContent = t; };
-  if (MODE === 'remote' && name.length < 2) return err('방 이름을 2글자 이상 입력해 주세요.');
-  if (formMode === 'signup') {
-    if (password.length < 4) return err('비밀번호는 4자 이상으로 정해 주세요.');
-    if (password !== $('#tPw2').value) return err('비밀번호 확인이 서로 달라요.');
-    if (!$('#tInvite').value.trim()) return err('가입 코드를 입력해 주세요.');
+  if (MODE === 'remote') {
+    const invite = $('#tInvite').value.trim();
+    if (!invite) { $('#tLoginErr').textContent = '관리자 코드를 입력해 주세요.'; return; }
+    return enterRoom(invite);
   }
-  const btn = $('#tLoginBtn'); btn.disabled = true; err('');
   try {
-    const j = formMode === 'signup' ? await backend.createRoom(name, password, $('#tInvite').value.trim()) : await backend.login({ name, password });
-    auth = MODE === 'remote' ? { s: google.account()?.s, room: j.room.id, name: j.room.name, k: j.k } : { room: j.room.id, name: j.room.name, password };
-    ['#tPw', '#tPw2'].forEach(s => { $(s).value = ''; });
-    sess.set(auth);
-    if (formMode === 'signup') ui.toast(`'${j.room.name}' 방이 만들어졌어요! 다음부터는 방 이름과 비밀번호로 입장해요`);
-    ui.show('teacher');
-  } catch (e2) {
-    if (e2.code === 'NO_SESSION') { google.forget(); setFormMode('login'); }
-    if (e2.code === 'DRIVE_DISCONNECTED') { google.logout(); setFormMode('login'); return err('Google Drive 연결이 끊겼어요. 다시 연결해 주세요.'); }
-    err(errorText(e2));
-  } finally { btn.disabled = false; }
+    const password = $('#tPw').value, j = await backend.login({ password });
+    auth = { room: j.room.id, name: j.room.name, password }; sess.set(auth); ui.show('teacher');
+  } catch (e2) { $('#tLoginErr').textContent = errorText(e2); }
 }
 
 export function enterTeacher() {
@@ -145,7 +124,8 @@ export function enterTeacher() {
 }
 export function leaveTeacher() { $('#a4Modal').hidden = true; $('#qrModal').hidden = true; clearInterval(timer); timer = null; }
 
-function logout() { auth = null; sess.set(null); leaveTeacher(); ui.show('home'); }
+/* 학생 화면으로 나갈 때는 로그아웃까지 함 → 같은 기기를 쓰는 학생이 선생님 화면을 열지 못하게 */
+function logout() { auth = null; sess.set(null); if (MODE === 'remote') google.logout(); leaveTeacher(); ui.show('home'); }
 
 /* ---------- 데이터 불러오기 (바뀐 게 있을 때만 전체 목록을 받음) ---------- */
 async function refresh(force) {
@@ -229,7 +209,7 @@ function renderCode() {
   const list = $('#tCodeList');
   list.innerHTML = '';
   list.hidden = codes.length === 0;
-  renderQr(c);
+  renderQr(c); syncNewBtn();
   codes.forEach(code => {
     const row = document.createElement('div');
     const on = c && c.code === code.code;
@@ -282,16 +262,21 @@ async function disconnect(btn) {
   catch (e) { ui.toast(errorText(e)); }
   btn.textContent = 'Google 연결 해제'; btn.classList.remove('armed');
 }
+let making = false;
+function syncNewBtn() {
+  const btn = $('#tNewCode'), full = codes.length >= CODE_LIMIT;
+  btn.disabled = making || full;
+  btn.textContent = making ? '코드 만드는 중…' : full ? `코드는 ${CODE_LIMIT}개까지예요` : codes.length ? `＋ 코드 추가하기 (${codes.length}/${CODE_LIMIT})` : '＋ 새 코드 만들기 (48시간)';
+}
 async function newCode() {
-  const btn = $('#tNewCode'); if (btn.disabled) return;            // 만드는 동안 여러 번 눌러도 하나만 만들어지게
-  const label = btn.textContent; btn.disabled = true; btn.textContent = '코드 만드는 중…';
+  if (making || codes.length >= CODE_LIMIT) return;               // 만드는 동안 여러 번 눌러도 하나만 만들어지게
+  making = true; syncNewBtn();
   try {
     const j = await backend.createCode(auth);
     codes = j.codes; viewCode = j.created.code;
     ui.toast(`새 입장 코드: ${j.created.code} (${remainText(j.created.expiresAt - Date.now())})`);
   } catch (err) { ui.toast(errorText(err)); }
-  finally { btn.disabled = false; btn.textContent = label; }
-  renderCode();
+  making = false; renderCode();
 }
 async function deleteCode(code, btn) {
   if (!armed2('code:' + code, '정말 삭제?', btn)) return;
@@ -556,14 +541,13 @@ export function initTeacher(api) {
   $('#tLoginForm').addEventListener('submit', login);
   $('#tLoginBack').addEventListener('click', () => ui.show('home'));
   $('#gBtn').addEventListener('click', () => startGoogle());
-  $('#gSwitch').addEventListener('click', () => { google.logout(); rooms = null; setFormMode('login'); });
+  $('#gSwitch').addEventListener('click', () => { google.logout(); setStep('google'); });
   $('#tReconnect').addEventListener('click', () => startGoogle(true));
   $('#tQrMini').addEventListener('click', openQr); $('#tQrOpen').addEventListener('click', openQr);
   $('#qrClose').addEventListener('click', () => { $('#qrModal').hidden = true; });
   $('#qrModal').addEventListener('click', e => { if (e.target.id === 'qrModal') $('#qrModal').hidden = true; });
   $('#qrCopy').addEventListener('click', copyLink); $('#qrPrint').addEventListener('click', printQr);
   $('#tDisconnect').addEventListener('click', e => disconnect(e.currentTarget));
-  $('#tSwitch').addEventListener('click', () => setFormMode(formMode === 'login' ? 'signup' : 'login'));
   $('#tLogout').addEventListener('click', logout);
   $('#tNewCode').addEventListener('click', newCode);
   $('#tShowAll').addEventListener('click', () => { codeFilter = 'all'; syncFilterUI(); renderGallery(); });
