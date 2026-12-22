@@ -158,6 +158,7 @@ async function refresh(force) {
     ver = j.v || null;
     const old = new Map(items.map(it => [it.id, it]));
     codes = j.codes || []; items = j.items;
+    if (j.room.expiresAt) $('#tExpire').textContent = `이 방과 사진은 ${endText(j.room.expiresAt)}에 자동 삭제돼요. 필요한 사진은 미리 내려받으세요.`;
     items.forEach(it => { const o = old.get(it.id); if (o && o.full) { it.full = o.full; it.download = o.download; } });   // 이미 받은 원본은 다시 받지 않음
     let fresh = 0;
     items.forEach(it => { if (!seen.has(it.id)) { seen.add(it.id); if (!firstLoad) { it._fresh = true; fresh++; } } });
@@ -277,7 +278,7 @@ function printQr() {
 async function disconnect(btn) {
   if (!armed2('disconnect', '정말 해제할까요? 내 모든 방과 코드가 사라져요', btn)) return;
   btn.textContent = '해제하는 중…';
-  try { await google.disconnect(auth); logout(); ui.toast('연결을 해제했어요. 드라이브에 저장된 사진은 그대로 있어요'); }
+  try { await google.disconnect(auth); logout(); ui.toast('연결을 해제했어요. 드라이브에 저장된 사진은 그대로 있으니 필요 없으면 직접 지워 주세요'); }
   catch (e) { ui.toast(errorText(e)); }
   btn.textContent = 'Google 연결 해제'; btn.classList.remove('armed');
 }
@@ -285,7 +286,7 @@ async function newCode() {
   try {
     const j = await backend.createCode(auth);
     codes = j.codes; viewCode = j.created.code;
-    ui.toast(`새 입장 코드: ${j.created.code} (48시간 동안 사용 가능)`);
+    ui.toast(`새 입장 코드: ${j.created.code} (${remainText(j.created.expiresAt - Date.now())})`);
   } catch (err) { ui.toast(errorText(err)); }
   renderCode();
 }
