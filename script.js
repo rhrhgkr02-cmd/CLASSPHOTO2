@@ -8,8 +8,8 @@
    ========================================================= */
 
 /* ---------- 0. 기본 설정 ---------- */
-import { backend, MODE, errorText } from './backend.js';
-import { initTeacher, enterTeacherLogin, enterTeacher, leaveTeacher } from './admin.js';
+import { backend, MODE, errorText, outbox } from './backend.js';
+import { initTeacher, enterTeacherLogin, enterTeacher, leaveTeacher, googleReturn } from './admin.js';
 let phoneSession = false;   // 휴대폰에서 시작했는지 (휴대폰 UI 적용)
 const SHOTS_PER_SET = 8;     // 한 세트 촬영 장수
 const COUNTDOWN_SEC = 8;     // 컷마다 카운트다운(초)
@@ -180,15 +180,16 @@ const state = {
   stickers: [],        // [{ id, type, x, y, size, rot }] (프레임 좌표)
   copies: 1,           // 학생이 고른 인쇄 장수
   finalBlob: null, finalUrl: null,
-  sending: false, sent: false
+  sending: false, sent: false,
+  sendUid: null        // 보관함에 넣은 사진의 고유 번호 (다시 보내도 한 장만 저장되게 함)
 };
 const layout = () => LAYOUTS[state.layoutId] || LAYOUTS.strip4;
 
 /* 입장 코드: 이 기기에 기억 (코드 만료 시각까지) */
 const codeStore = {
-  get() { try { const c = JSON.parse(localStorage.getItem('pb_code')); return c && Date.now() < c.expiresAt ? c : null; } catch (e) { return codeStore._m && Date.now() < codeStore._m.expiresAt ? codeStore._m : null; } },
-  set(c) { codeStore._m = c; try { localStorage.setItem('pb_code', JSON.stringify(c)); } catch (e) {} },
-  clear() { codeStore._m = null; try { localStorage.removeItem('pb_code'); } catch (e) {} }
+  get() { try { const c = JSON.parse(localStorage.getItem('cpd_code')); return c && Date.now() < c.expiresAt ? c : null; } catch (e) { return codeStore._m && Date.now() < codeStore._m.expiresAt ? codeStore._m : null; } },
+  set(c) { codeStore._m = c; try { localStorage.setItem('cpd_code', JSON.stringify(c)); } catch (e) {} },
+  clear() { codeStore._m = null; try { localStorage.removeItem('cpd_code'); } catch (e) {} }
 };
 
 /* ---------- 4. 작은 도우미들 ---------- */
@@ -848,6 +849,50 @@ function syncHome() {
   $('#codeChip').hidden = !c;
   if (c) $('#codeChipVal').textContent = c.code;
   $('#homeTestBadge').hidden = MODE !== 'local';
+  syncOutbox();
+}
+
+/* ---------- 선생님 QR코드로 들어왔을 때 (주소 끝의 ?c=코드&k=열쇠) ---------- */
+async function enterByQr(code, key) {
+  toast('입장 코드를 확인하고 있어요…');
+  try {
+    const j = await backend.checkCode(code, key);
+    codeStore.set({ code: j.code || code, key: j.key, expiresAt: j.expiresAt });
+    syncHome(); toast('입장 완료! 사용할 기기를 골라 시작하세요 ✦');
+  } catch (err) { codeStore.clear(); syncHome(); toast(errorText(err)); }
+}
+
+/* ---------- 아직 못 보낸 사진 (보관함) ----------
+   인터넷이 끊겨도 사진은 이 기기에 남아 있고, 연결되면 자동으로 다시 보냅니다. */
+let flushTimer = null, flushWait = 20000, flushing = false, outUnsafe = false;
+async function syncOutbox() {
+  if (MODE !== 'remote') return;
+  const n = await outbox.count(), code = codeStore.get();
+  if (!n.wait && !n.dead) outUnsafe = false;
+  $('#outbox').hidden = !(n.wait || n.dead) || state.screen !== 'home';
+  $('#outboxText').textContent = [n.wait ? `아직 보내지 못한 사진 ${n.wait}장이 이 기기에 있어요. 인터넷이 연결되면 자동으로 보내요.` : '',
+    n.dead ? `입장 코드가 끝나서 못 보낸 사진 ${n.dead}장이 있어요. 선생님께 새 코드를 받아 입장한 뒤 다시 보내 주세요.` : ''].filter(Boolean).join(' ');
+  $('#btnOutSend').hidden = !n.wait && !(n.dead && code);
+  $('#btnOutSend').textContent = n.dead && code ? `코드 ${code.code}(으)로 다시 보내기` : '지금 보내기';
+  $('#btnOutClear').hidden = !n.dead;
+}
+async function flushOutbox(now) {
+  if (MODE !== 'remote' || flushing) return;
+  clearTimeout(flushTimer);
+  if (now) flushWait = 20000;
+  if (!state.sending) {
+    flushing = true;
+    try {
+      const r = await outbox.flush();
+      if (state.sendUid && r.sent.includes(state.sendUid) && !state.sent) showSent();
+      else if (r.sent.length) toast(`밀린 사진 ${r.sent.length}장을 선생님께 보냈어요 ✦`);
+      else if (now && r.error) toast(errorText(r.error));
+      flushWait = r.error ? Math.min(300000, flushWait * 2) : 20000;      // 계속 실패하면 간격을 늘림 (최대 5분)
+    } catch (e) { console.error(e); }
+    flushing = false;
+    syncOutbox();
+  }
+  flushTimer = setTimeout(flushOutbox, flushWait);
 }
 
 /* ---------- 입장 코드 ---------- */
@@ -863,7 +908,7 @@ async function submitCode(e) {
   const btn = $('#btnCodeEnter'); btn.disabled = true; btn.textContent = '확인 중…'; $('#codeError').textContent = '';
   try {
     const j = await backend.checkCode(code);
-    codeStore.set({ code, expiresAt: j.expiresAt });
+    codeStore.set({ code, key: j.key, expiresAt: j.expiresAt });
     show('kind');
   } catch (err) { $('#codeError').textContent = errorText(err); $('#codeInput').select(); }
   finally { btn.disabled = false; btn.textContent = '입장하기 →'; }
@@ -1492,6 +1537,8 @@ function renderCopies() {
   $('#copyHint').textContent = `같은 사진을 ${state.copies}장 인쇄해요 (최대 ${MAX_COPIES}장)`;
 }
 async function enterSend() {
+  if (state.sendUid && !state.sent) { outbox.remove(state.sendUid); state.sendUid = null; }   // 고친 새 사진을 보낼 거라 예전 것은 비움
+  $('#sendFail').hidden = true;
   renderCopies();
   $('#sendReady').hidden = false; $('#sendDone').hidden = true;
   $('#sendStatus').textContent = ''; $('#sendProgress').hidden = true; $('#sendBar').style.width = '0%';
@@ -1600,26 +1647,44 @@ async function makePdf(jpegBlob, copies = 1) {
   return new Blob(parts, { type: 'application/pdf' });
 }
 
+function showSent() {
+  state.sent = true;
+  $('#sendReady').hidden = true; $('#sendDone').hidden = false;
+  $('#doneMsg').innerHTML = '선생님께 전송이 완료되었습니다!<br>프린트될 때까지 잠시 기다려주세요.';
+  initAudio(); beep(1318, .12, .1); setTimeout(() => beep(1760, .16, .1), 120);
+}
 async function sendToTeacher() {
   if (state.sending || state.sent || !state.finalBlob) return;
+  const status = (text, bad) => { $('#sendStatus').textContent = text; $('#sendStatus').classList.toggle('error', !!bad); };
   const code = codeStore.get();
-  if (!code) { $('#sendStatus').textContent = '입장 코드 기간이 끝났어요. 처음 화면에서 코드를 다시 입력해 주세요.'; $('#sendStatus').classList.add('error'); return; }
+  if (!code) { status('입장 코드 기간이 끝났어요. 처음 화면에서 코드를 다시 입력해 주세요.', true); return; }
   state.sending = true;
   const btn = $('#btnSend'); btn.disabled = true; btn.textContent = '전송 중…'; $('#btnSendBack').disabled = true;
-  $('#sendStatus').textContent = ''; $('#sendStatus').classList.remove('error');
+  ['#copyMinus', '#copyPlus'].forEach(s => { $(s).disabled = true; });
+  status('사진을 보내고 있어요. 완료 표시가 나올 때까지 화면을 닫지 마세요.'); $('#sendFail').hidden = true;
   $('#sendProgress').hidden = false; $('#sendProgress').classList.add('indeterminate');
+  const info = { code: code.code, key: code.key, layout: layout().id, style: state.deco.style, copies: state.copies };
   try {
-    await backend.upload({ code: code.code, blob: state.finalBlob, layout: layout().id, style: state.deco.style, copies: state.copies });
-    state.sent = true;
-    $('#sendReady').hidden = true; $('#sendDone').hidden = false;
-    $('#doneMsg').innerHTML = '선생님께 전송이 완료되었습니다!<br>프린트될 때까지 잠시 기다려주세요.';
-    initAudio(); beep(1318, .12, .1); setTimeout(() => beep(1760, .16, .1), 120);
+    if (MODE === 'remote') {
+      // 먼저 이 기기 보관함에 넣고 → 보내고 → 서버가 저장을 확인해 주면 보관함에서 지움
+      const kept = state.sendUid && await outbox.patch(state.sendUid, info);
+      if (!kept) { const r = await outbox.add({ ...info, blob: state.finalBlob }); state.sendUid = r.uid; if (!r.safe) outUnsafe = true; }
+      await outbox.send(state.sendUid, n => status(`연결이 불안정해요. 자동으로 다시 보내는 중이에요… (${n}/5)`));
+    } else await backend.upload({ ...info, blob: state.finalBlob });
+    showSent();
   } catch (err) {
     console.error(err);
     if (err.code === 'BAD_CODE') codeStore.clear();
-    $('#sendStatus').textContent = err.code === 'BAD_CODE' ? '입장 코드가 만료되었거나 바뀌었어요. 선생님께 새 코드를 받아 처음부터 다시 입력해 주세요.' : errorText(err) + ' 다시 눌러주세요.';
-    $('#sendStatus').classList.add('error');
+    const kept = MODE !== 'remote' ? ' 다시 눌러주세요.' : outUnsafe
+      ? ' ⚠ 이 브라우저는 사진을 보관할 수 없어요. [이 기기에 사진 저장]을 꼭 눌러 주세요.'
+      : err.code === 'BAD_CODE' ? ' 사진은 이 기기에 보관했어요. [처음으로]를 눌러 새 코드를 입력하면 다시 보낼 수 있어요.'
+        : ' 사진은 사라지지 않았어요. 이 기기에 보관 중이고, 이 사이트를 열어 두면 자동으로 다시 보내요.';
+    status('아직 전송되지 않았어요. ' + errorText(err) + kept, true);
+    $('#sendFail').hidden = MODE !== 'remote';
+    $('#sendStatus').scrollIntoView({ block: 'center', behavior: 'smooth' });
     btn.disabled = false; btn.innerHTML = '다시 보내기 <span aria-hidden="true">↻</span>'; $('#btnSendBack').disabled = false;
+    if (err.code === 'BAD_CODE') { btn.disabled = true; flushOutbox(); }
+    renderCopies();
   } finally { state.sending = false; $('#sendProgress').hidden = true; $('#sendProgress').classList.remove('indeterminate'); }
 }
 
@@ -1632,7 +1697,7 @@ function resetAll() {
   Object.assign(state, {
     layoutId: null, origLayoutId: null, setA: null, setB: null, retakeUsed: false, shootingFor: 'A', compareChoice: null,
     confirmed: null, selection: [], adjust: DEFAULT_ADJUST(), deco: DEFAULT_DECO(), stickers: [],
-    finalBlob: null, finalUrl: null, sending: false, sent: false
+    finalBlob: null, finalUrl: null, sending: false, sent: false, sendUid: null
   });
   ['#sendImg', '#doneImg'].forEach(s => $(s).removeAttribute('src'));
   $('#captionInput').value = '';
@@ -1736,12 +1801,38 @@ function bind() {
   $('#copyPlus').addEventListener('click', () => { state.copies += 1; renderCopies(); });
   $('#btnSendBack').addEventListener('click', () => { if (!state.sending && !state.sent) show('sticker'); });
   $('#btnHome').addEventListener('click', resetAll);
+  $('#btnSendLater').addEventListener('click', () => { resetAll(); flushOutbox(); });
+  $('#btnKeepCopy').addEventListener('click', () => { if (state.finalBlob) downloadBlob(state.finalBlob, `인생네컷_${stampName()}.jpg`); });
+  $('#btnOutSend').addEventListener('click', async () => {
+    const c = codeStore.get(), n = await outbox.count();
+    if (n.dead && c) await outbox.reassign(c.code, c.key);
+    toast('사진을 보내고 있어요…'); flushOutbox(true);
+  });
+  $('#btnOutClear').addEventListener('click', async e => {
+    const b = e.currentTarget;
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = '정말 지울까요?'; setTimeout(() => { delete b.dataset.armed; b.textContent = '코드 끝난 사진 지우기'; }, 3000); return; }
+    delete b.dataset.armed; b.textContent = '코드 끝난 사진 지우기'; await outbox.clearDead(); syncOutbox();
+  });
+  window.addEventListener('online', () => flushOutbox(true));
 
-  window.addEventListener('beforeunload', e => { if ((state.confirmed || state.setA) && !state.sent) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (((state.confirmed || state.setA) && !state.sent) || outUnsafe) { e.preventDefault(); e.returnValue = ''; } });
 }
 
 bind();
 new ResizeObserver(syncTopbarH).observe($('#topbar')); // 상단 바 높이가 바뀌면(단계 표시 등) 고정 사진 위치도 맞추기
 initTeacher({ show, toast });
 renderHome();
-show('home');
+/* 주소로 들어온 값 처리: Google에서 돌아온 경우(state) / 학생 QR(c, k). 처리 후 주소창에서 지움 */
+const inParams = new URLSearchParams(location.search);
+if (MODE === 'remote' && inParams.get('state') && (inParams.get('code') || inParams.get('error'))) {
+  history.replaceState(null, '', location.pathname);
+  googleReturn(inParams);
+} else {
+  show('home');
+  if (MODE === 'remote' && /^\d{4}$/.test(inParams.get('c') || '')) {
+    const t = inParams.get('timer');
+    history.replaceState(null, '', location.pathname + (t ? '?timer=' + encodeURIComponent(t) : ''));
+    enterByQr(inParams.get('c'), inParams.get('k') || '');
+  }
+}
+flushOutbox();

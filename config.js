@@ -1,13 +1,16 @@
 /* =========================================================
-   🔑 설정 파일
+   🔑 설정 파일 (이 파일에서 고칠 곳은 딱 2군데)
    ---------------------------------------------------------
-   ▶ 선생님께 보내기 모드 (서버 사용): APPS_SCRIPT_URL 에 앱스크립트 주소를 넣고
-     SAVE_ONLY 를 false 로 둡니다. (지금 파일)
-   ▶ 저장 모드 (서버 없이 PNG/PDF 저장): APPS_SCRIPT_URL 을 비워 두고
-     SAVE_ONLY 를 true 로 둡니다.
+   1) APPS_SCRIPT_URL : 새 Apps Script를 배포하고 받은 주소 (…/exec 로 끝남)
+   2) CONTACT_EMAIL   : 개인정보 안내 페이지에 보일 문의 이메일
+
+   ⚠ 여기는 누구나 볼 수 있는 파일입니다.
+     클라이언트 보안 비밀번호, 가입 코드는 절대 여기에 적지 마세요.
    ========================================================= */
 window.PHOTOBOOTH_CONFIG = {
-  BOOTH_PASSWORD: "8282",            // 선생님 모드 비밀번호 (부스 모드에서만 쓰임)
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz3qle3pNH0PSaa3Jzah5r3SVEVtz0tD9Ii7dCV0hCycNbQPbaV936mARhA5GpF_xQ/exec",
+  APPS_SCRIPT_URL: "",               // ← 1) 따옴표 안에 붙여넣기
+  CONTACT_EMAIL: "",                 // ← 2) 따옴표 안에 적기
+
+  BOOTH_PASSWORD: "8282",            // 부스 모드 비밀번호 (주소를 비워 두었을 때만 쓰임)
   SAVE_ONLY: false                   // false: 선생님께 보내기 사용
 };

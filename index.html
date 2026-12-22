@@ -138,6 +138,11 @@
             <button class="btn btn-ghost btn-lg" id="btnTeacher" type="button">선생님 모드</button>
           </div>
           <p class="code-chip" id="codeChip" hidden><i></i>입장 코드 <b id="codeChipVal"></b> 연결됨 · <button class="text-btn" id="btnCodeChange" type="button">변경</button></p>
+          <div class="outbox" id="outbox" role="status" hidden>
+            <p id="outboxText"></p>
+            <div class="row-gap"><button class="btn btn-primary" id="btnOutSend" type="button">지금 보내기</button>
+              <button class="text-btn" id="btnOutClear" type="button" hidden>코드 끝난 사진 지우기</button></div>
+          </div>
           <ul class="hero-steps" aria-hidden="true">
             <li>프레임</li><li>8컷 촬영</li><li>고르기</li><li>보정</li><li>꾸미기</li><li>스티커</li><li>전송</li>
           </ul>
@@ -182,7 +187,14 @@
         <form class="card gate-card" id="tLoginForm" autocomplete="off">
           <p class="eyebrow">TEACHER MODE</p>
           <h1 id="tFormTitle">선생님 모드</h1>
+          <div id="gStep" hidden>
+            <p id="gHint">내 Google 계정을 연결하면 학생 사진이 <b>내 Google Drive</b>에 바로 저장돼요.</p>
+            <button class="btn btn-primary btn-lg" id="gBtn" type="button">Google 계정으로 계속하기</button>
+            <p class="g-note">이 앱은 <b>이 앱이 만든 사진과 폴더만</b> 볼 수 있어요. 드라이브의 다른 파일은 볼 수 없어요.<br><a href="privacy.html" target="_blank" rel="noopener">개인정보 안내</a></p>
+          </div>
+          <div id="gAccount" class="g-account" hidden><span>연결됨 · <b id="gEmail"></b></span><button class="text-btn" id="gSwitch" type="button">로그아웃</button></div>
           <p id="tLoginHint">비밀번호를 입력하세요.</p>
+          <div class="room-chips" id="tRoomChips" hidden></div>
           <div class="field" id="tRoomWrap" hidden><label for="tRoom">방 이름</label>
             <input class="text-input plain" id="tRoom" type="text" maxlength="30" placeholder="예) 2학년 3반 김선생" autocomplete="username" /></div>
           <div class="field"><label for="tPw">비밀번호</label>
@@ -210,6 +222,7 @@
           <button class="btn btn-ghost" id="tLogout" type="button">학생 화면으로 ↩</button>
         </div>
       </div>
+      <div class="alert" id="tAlert" role="alert" hidden><span id="tAlertText"></span><button class="btn btn-primary" id="tReconnect" type="button">Google 다시 연결</button></div>
 
       <div class="card code-panel">
         <div class="code-main">
@@ -217,9 +230,13 @@
           <div class="code-digits" id="tCode">----</div>
           <p class="code-meta" id="tCodeMeta"></p>
         </div>
+        <div class="qr-side" id="tQrSide" hidden>
+          <button class="qr-mini" id="tQrMini" type="button" aria-label="QR코드 크게 보기"></button>
+          <button class="btn btn-ghost" id="tQrOpen" type="button">QR 크게 보기 · 인쇄</button>
+        </div>
         <div class="code-actions">
-          <button class="btn btn-pink btn-lg" id="tNewCode" type="button">＋ 새 코드 만들기 (3일)</button>
-          <p class="code-help">코드는 여러 개 만들 수 있고, 각각 3일 동안 보관돼요.<br>반·시간대별로 코드를 나눠 써도 좋아요.</p>
+          <button class="btn btn-pink btn-lg" id="tNewCode" type="button">＋ 새 코드 만들기 (48시간)</button>
+          <p class="code-help">코드는 여러 개 만들 수 있고, 각각 48시간 동안 쓸 수 있어요.<br>반·시간대별로 코드를 나눠 써도 좋아요.</p>
         </div>
         <div class="code-list-wrap">
           <p class="code-list-head" id="tCodeListHead" hidden>보관 중인 코드 · 눌러서 불러오기 / 삭제</p>
@@ -254,24 +271,7 @@
         </div>
       </div>
       <div class="gallery" id="gallery"></div>
-      <div class="modal" id="a4Modal" hidden role="dialog" aria-modal="true" aria-labelledby="a4Title">
-        <div class="card modal-card">
-          <h2 id="a4Title">A4로 모아 인쇄</h2>
-          <p class="modal-sub">실제 크기 그대로 A4 한 장에 여러 개를 배치해요. 점선을 따라 자르면 돼요.</p>
-          <div class="a4-targets">
-            <label><input type="radio" name="a4t" value="selected" /> 선택한 사진 <b>0장</b></label>
-            <label><input type="radio" name="a4t" value="wait" /> 인쇄 대기 사진 모두 <b>0장</b></label>
-            <label><input type="radio" name="a4t" value="visible" /> 지금 화면에 보이는 사진 <b>0장</b></label>
-          </div>
-          <ul class="a4-summary" id="a4Summary"></ul>
-          <label class="switch"><input type="checkbox" id="a4Mark" checked /> 인쇄가 끝나면 '인쇄 완료'로 표시</label>
-          <p class="a4-note">인쇄 창에서 <b>용지: A4</b>, <b>배율: 실제 크기(100%)</b>를 골라 주세요. '페이지에 맞춤'을 고르면 크기가 조금 작아져요.</p>
-          <div class="modal-actions">
-            <button class="btn btn-ghost" id="a4Cancel" type="button">취소</button>
-            <button class="btn btn-pink btn-lg" id="a4Go" type="button">🖨 인쇄하기</button>
-          </div>
-        </div>
-      </div>
+      <p class="t-foot" id="tFoot" hidden>사진 저장 위치: 내 Google Drive → <b>CLASS PHOTO</b> 폴더 · <a href="privacy.html" target="_blank" rel="noopener">개인정보 안내</a> · <button class="text-btn" id="tDisconnect" type="button">Google 연결 해제</button></p>
       <div class="empty" id="empty" hidden><b>아직 도착한 사진이 없어요</b>학생이 전송하면 몇 초 안에 이 화면에 자동으로 나타나요.</div>
     </section>
 
@@ -538,6 +538,10 @@
         </div>
         <div class="send-progress" id="sendProgress" hidden><i id="sendBar"></i></div>
         <p class="send-status" id="sendStatus" role="status"></p>
+        <div class="send-fail" id="sendFail" hidden>
+          <button class="btn btn-ghost" id="btnKeepCopy" type="button">⬇ 이 기기에 사진 저장</button>
+          <button class="btn btn-ghost" id="btnSendLater" type="button">처음으로 (사진은 자동으로 다시 보내요)</button>
+        </div>
         <div class="action-bar">
           <button class="btn btn-ghost btn-lg" id="btnSendBack" type="button">← 스티커로</button>
           <button class="btn btn-pink btn-lg" id="btnSend" type="button" disabled>선생님께 보내기 →</button>
@@ -556,6 +560,38 @@
     </section>
   </main>
 
+      <div class="modal" id="a4Modal" hidden role="dialog" aria-modal="true" aria-labelledby="a4Title">
+        <div class="card modal-card">
+          <h2 id="a4Title">A4로 모아 인쇄</h2>
+          <p class="modal-sub">실제 크기 그대로 A4 한 장에 여러 개를 배치해요. 점선을 따라 자르면 돼요.</p>
+          <div class="a4-targets">
+            <label><input type="radio" name="a4t" value="selected" /> 선택한 사진 <b>0장</b></label>
+            <label><input type="radio" name="a4t" value="wait" /> 인쇄 대기 사진 모두 <b>0장</b></label>
+            <label><input type="radio" name="a4t" value="visible" /> 지금 화면에 보이는 사진 <b>0장</b></label>
+          </div>
+          <ul class="a4-summary" id="a4Summary"></ul>
+          <label class="switch"><input type="checkbox" id="a4Mark" checked /> 인쇄가 끝나면 '인쇄 완료'로 표시</label>
+          <p class="a4-note">인쇄 창에서 <b>용지: A4</b>, <b>배율: 실제 크기(100%)</b>를 골라 주세요. '페이지에 맞춤'을 고르면 크기가 조금 작아져요.</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="a4Cancel" type="button">취소</button>
+            <button class="btn btn-pink btn-lg" id="a4Go" type="button">🖨 인쇄하기</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal" id="qrModal" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+        <div class="card modal-card qr-card">
+          <h2 id="qrTitle">학생용 QR코드</h2>
+          <p class="modal-sub">휴대폰·태블릿 카메라로 찍으면 코드 입력 없이 바로 들어와요.</p>
+          <div class="qr-big" id="qrBig"></div>
+          <p class="qr-code">입장 코드 <b id="qrCode"></b></p>
+          <p class="a4-note" id="qrEnd"></p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="qrClose" type="button">닫기</button>
+            <button class="btn btn-ghost" id="qrCopy" type="button">링크 복사</button>
+            <button class="btn btn-pink btn-lg" id="qrPrint" type="button">🖨 QR 인쇄</button>
+          </div>
+        </div>
+      </div>
   <div class="modal" id="zoomModal" hidden role="dialog" aria-modal="true" aria-labelledby="zoomName">
     <div class="card zoom-card">
       <p class="zoom-name" id="zoomName"></p>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보 안내 · CLASS PHOTO</title>
+<style>body{max-width:720px;margin:0 auto;padding:40px 20px 80px;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.75;color:#27272D;background:#F7F7F7;word-break:keep-all}h1{font-size:28px;line-height:1.35}h2{font-size:19px;margin:32px 0 6px}ul{padding-left:20px}a{color:inherit}</style>
+</head>
+<body>
+<h1>CLASS PHOTO 개인정보 안내</h1>
+<p>학교 행사에서 학생이 네컷 사진을 찍어 선생님께 보내고, 선생님이 인쇄하는 교육용 웹앱입니다.</p>
+<h2>1. 다루는 정보</h2>
+<ul>
+<li><b>학생 사진</b>: 학생이 [선생님께 보내기]를 눌렀을 때만 완성된 사진 한 장(과 작은 미리보기)이 전송됩니다. 학생 이름·연락처·로그인 정보는 받지 않습니다.</li>
+<li><b>선생님 Google 계정</b>: 계정을 구분하는 고유 번호와 Drive 연결 정보(토큰)를 서버에 보관합니다. 이메일은 화면 표시용으로 선생님 브라우저 탭에만 잠시 둡니다.</li>
+<li><b>방 정보</b>: 방 이름, 암호화된 형태(해시)의 비밀번호, 입장 코드와 만든 시각.</li>
+</ul>
+<h2>2. 사진이 저장되는 곳</h2>
+<p>사진은 방을 만든 <b>선생님 본인의 Google Drive</b> ‘CLASS PHOTO’ 폴더에만 저장됩니다. 서버(Google Apps Script)는 사진을 전달만 하며 파일로 보관하지 않습니다. 전송이 끝나기 전까지는 학생 기기의 브라우저 안에 임시로 보관하고, 저장이 확인되면 바로 지웁니다. 끝내 보내지 못한 사진은 48시간이 지난 뒤 그 기기에서 이 사이트를 다시 열 때 지워집니다.</p>
+<h2>3. Google Drive 권한</h2>
+<p>이 앱은 <b>이 앱이 직접 만든 파일과 폴더</b>에만 접근하는 권한(drive.file)을 사용합니다. 선생님 드라이브의 다른 파일은 볼 수 없습니다. Google에서 받은 정보는 사진 저장·조회·인쇄 표시·삭제에만 쓰고, 광고에 쓰거나 다른 곳에 제공하지 않습니다.</p>
+<h2>4. 보관 기간</h2>
+<ul>
+<li>입장 코드: 48시간 / 선생님 로그인: 12시간 / 방 기록: 365일</li>
+<li>드라이브의 사진: 자동으로 지우지 않습니다. 행사가 끝나면 선생님이 폴더를 삭제해 주세요.</li>
+</ul>
+<h2>5. 연결 해제와 삭제</h2>
+<p>선생님 화면 아래 [Google 연결 해제]를 누르면 연결 정보와 방·코드 기록이 서버에서 바로 삭제됩니다. <a href="https://myaccount.google.com/connections" rel="noopener">Google 계정 관리 화면</a>에서도 연결을 끊을 수 있습니다. 사진 삭제를 원하는 학생·보호자는 사진을 받은 담당 선생님께 요청해 주세요.</p>
+<h2>6. 문의</h2>
+<p id="contact">담당 선생님께 문의해 주세요.</p>
+<script src="config.js"></script>
+<script>var m=(window.PHOTOBOOTH_CONFIG||{}).CONTACT_EMAIL;if(m)document.getElementById('contact').textContent='운영자 이메일: '+m;</script>
+</body>
+</html>
