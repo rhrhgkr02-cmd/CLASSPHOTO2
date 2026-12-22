@@ -283,11 +283,14 @@ async function disconnect(btn) {
   btn.textContent = 'Google 연결 해제'; btn.classList.remove('armed');
 }
 async function newCode() {
+  const btn = $('#tNewCode'); if (btn.disabled) return;            // 만드는 동안 여러 번 눌러도 하나만 만들어지게
+  const label = btn.textContent; btn.disabled = true; btn.textContent = '코드 만드는 중…';
   try {
     const j = await backend.createCode(auth);
     codes = j.codes; viewCode = j.created.code;
     ui.toast(`새 입장 코드: ${j.created.code} (${remainText(j.created.expiresAt - Date.now())})`);
   } catch (err) { ui.toast(errorText(err)); }
+  finally { btn.disabled = false; btn.textContent = label; }
   renderCode();
 }
 async function deleteCode(code, btn) {
