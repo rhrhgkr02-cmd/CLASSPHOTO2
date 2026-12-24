@@ -45,7 +45,11 @@ const sleepMs = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- 1-a. Google 로그인 (선생님만) ----------
    이 화면은 일회용 인증 코드만 서버에 전달합니다. Google 토큰은 브라우저로 오지 않습니다.
-   로그인 정보는 이 탭에서만 유지되고(sessionStorage) 탭을 닫으면 사라집니다. */
+   로그인 상태는 이 기기의 이 브라우저에 저장되어(localStorage) 창을 닫았다 열어도 유지됩니다. [로그아웃]을 누르면 지워집니다. */
+const keep = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
 const ss = {
   get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -53,8 +57,8 @@ const ss = {
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const randomText = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
 export const google = {
-  account: () => ss.get('cpd_google'),                    // { s, email } 또는 null
-  forget: () => ss.set('cpd_google', null),
+  account: () => keep.get('cpd_google'),                    // { s, email } 또는 null
+  forget: () => keep.set('cpd_google', null),
   async start(consent) {
     const c = await call('config');
     const here = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -76,7 +80,7 @@ export const google = {
     if (params.get('error')) throw fail(params.get('error') === 'access_denied' ? 'GOOGLE_CANCELLED' : 'GOOGLE_LOGIN_FAILED');
     if (!saved || !params.get('state') || saved.state !== params.get('state')) throw fail('GOOGLE_LOGIN_FAILED');
     const j = await call('googleLogin', { code: params.get('code'), verifier: saved.verifier });
-    ss.set('cpd_google', { s: j.session, email: j.email });
+    keep.set('cpd_google', { s: j.session, email: j.email });
     return j;
   },
   async logout() { const a = google.account(); google.forget(); if (a) await call('logout', { s: a.s }).catch(() => {}); },

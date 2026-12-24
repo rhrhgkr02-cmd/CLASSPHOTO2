@@ -33,9 +33,11 @@ const armTimers = {};
 const seen = new Set(), cards = new Map();
 const selected = new Set();   // A4 모아찍기용으로 선택한 사진 id
 
+/* 서버 모드는 창을 닫아도 유지(localStorage), 부스 모드는 이 탭에서만(sessionStorage) */
+const box = () => (MODE === 'remote' ? localStorage : sessionStorage);
 const sess = {
-  get() { try { return JSON.parse(sessionStorage.getItem('cpd_tauth')); } catch (e) { return auth; } },
-  set(v) { try { v ? sessionStorage.setItem('cpd_tauth', JSON.stringify(v)) : sessionStorage.removeItem('cpd_tauth'); } catch (e) {} }
+  get() { try { return JSON.parse(box().getItem('cpd_tauth')); } catch (e) { return auth; } },
+  set(v) { try { v ? box().setItem('cpd_tauth', JSON.stringify(v)) : box().removeItem('cpd_tauth'); } catch (e) {} }
 };
 
 /* ---------- 입장 (Google 로그인만 하면 내 방으로 바로) ---------- */
@@ -116,7 +118,7 @@ export function enterTeacher() {
   if (!auth) { ui.show('tlogin'); return; }
   $('#tModeBadge').hidden = MODE !== 'local';
   $('#tRoomName').textContent = MODE === 'remote' ? auth.name : '';
-  $('#tRoomName').hidden = MODE !== 'remote'; $('#tFoot').hidden = MODE !== 'remote'; $('#tAlert').hidden = true;
+  $('#tRoomName').hidden = MODE !== 'remote'; $('#tFoot').hidden = MODE !== 'remote'; $('#tSignOut').hidden = MODE !== 'remote'; $('#tAlert').hidden = true;
   firstLoad = true; seen.clear(); viewCode = null; codeFilter = 'all'; armed = null; ver = null; syncFilterUI();
   cards.forEach(c => c.remove()); cards.clear(); thumbs.clear(); selected.clear(); items = []; codes = [];
   refresh();
@@ -124,7 +126,9 @@ export function enterTeacher() {
 }
 export function leaveTeacher() { $('#a4Modal').hidden = true; $('#qrModal').hidden = true; clearInterval(timer); timer = null; }
 
-/* 학생 화면으로 나갈 때는 로그아웃까지 함 → 같은 기기를 쓰는 학생이 선생님 화면을 열지 못하게 */
+/* 학생 화면으로: 로그인은 그대로 두고 화면만 이동 (부스 모드는 비밀번호를 다시 묻도록 나감) */
+function goStudent() { if (MODE !== 'remote') return logout(); leaveTeacher(); ui.show('home'); }
+/* 로그아웃: 이 기기에서 로그인 정보를 지움 */
 function logout() { auth = null; sess.set(null); if (MODE === 'remote') google.logout(); leaveTeacher(); ui.show('home'); }
 
 /* ---------- 데이터 불러오기 (바뀐 게 있을 때만 전체 목록을 받음) ---------- */
@@ -148,7 +152,7 @@ async function refresh(force) {
     loadThumbs();
   } catch (err) {
     if (err.code === 'WRONG_PASSWORD') { logout(); ui.toast('비밀번호가 바뀌었어요. 다시 입장해 주세요'); return; }
-    if (err.code === 'NO_SESSION') { logout(); google.forget(); ui.show('tlogin'); ui.toast(errorText(err)); return; }
+    if (err.code === 'NO_SESSION') { auth = null; sess.set(null); leaveTeacher(); ui.show('tlogin'); return; }   // 방 기간이 끝났으면 새 방으로, 로그인이 끝났으면 Google 버튼으로
     if (['DRIVE_DISCONNECTED', 'DRIVE_BLOCKED', 'QUOTA'].includes(err.code)) {
       $('#tAlertText').textContent = err.code === 'DRIVE_DISCONNECTED' ? '내 Google Drive 연결이 끊겼어요. 다시 연결하면 학생 기기에 보관된 사진이 이어서 도착해요.'
         : err.code === 'QUOTA' ? '오늘 서버가 처리할 수 있는 양을 다 썼어요. 내일 다시 열어 주세요. (사진은 내 드라이브에 그대로 있어요)' : '학교·교육청 계정 정책으로 드라이브 저장이 막혀 있어요. 개인 Gmail 계정으로 연결해 보세요.';
@@ -548,7 +552,8 @@ export function initTeacher(api) {
   $('#qrModal').addEventListener('click', e => { if (e.target.id === 'qrModal') $('#qrModal').hidden = true; });
   $('#qrCopy').addEventListener('click', copyLink); $('#qrPrint').addEventListener('click', printQr);
   $('#tDisconnect').addEventListener('click', e => disconnect(e.currentTarget));
-  $('#tLogout').addEventListener('click', logout);
+  $('#tLogout').addEventListener('click', goStudent);
+  $('#tSignOut').addEventListener('click', () => { logout(); ui.toast('이 기기에서 로그아웃했어요'); });
   $('#tNewCode').addEventListener('click', newCode);
   $('#tShowAll').addEventListener('click', () => { codeFilter = 'all'; syncFilterUI(); renderGallery(); });
   $('#tRefresh').addEventListener('click', () => refresh(true));
