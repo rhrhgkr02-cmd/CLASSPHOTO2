@@ -161,6 +161,8 @@ const fontById = id => FONTS.find(f => f.id === id) || FONTS[1];
 
 /* ---------- 3. 상태 (State) ----------
    ⚠️ 모든 사진 데이터는 여기에만 존재합니다. resetAll()로 완전히 비웁니다. */
+/* [수채화 느낌 적용하기] 버튼이 맞춰 주는 값 */
+const WATERCOLOR = { brightness: 15, saturation: -15, contrast: -20 };
 const DEFAULT_ADJUST = () => ({ soft: false, mono: false, brightness: 0, saturation: 0, contrast: 0 });
 const DEFAULT_DECO = () => ({ style: 'classic', color: '#FFFFFF', text: '', font: 'Jua' });
 const MAX_STICKERS = 20;
@@ -1329,6 +1331,8 @@ function syncAdjustUI() {
     const pct = (a[k] - r.min) / (r.max - r.min) * 100; r.style.setProperty('--fill', pct + '%');
   });
   $('#rngSat').disabled = a.mono; $('#rngSat').closest('.slider').classList.toggle('disabled', a.mono);
+  const on = !a.mono && Object.keys(WATERCOLOR).every(k => a[k] === WATERCOLOR[k]);
+  $('#btnWatercolor').textContent = on ? '✓ 수채화 느낌 적용됨' : '수채화 느낌 적용하기';
 }
 function renderAdjust() {
   scheduleRender('adjust', () => renderFrame($('#adjustPreview'), { L: layout(), scale: previewScale(layout()), photos: slotPhotos(), adjust: state.adjust, deco: state.deco }));
@@ -1754,6 +1758,8 @@ function bind() {
   [['rngBright', 'brightness'], ['rngSat', 'saturation'], ['rngCon', 'contrast']].forEach(([id, k]) => {
     $('#' + id).addEventListener('input', e => { state.adjust[k] = +e.target.value; syncAdjustUI(); renderAdjust(); });
   });
+  /* 세 값을 한 번에 맞춤. 채도가 보이도록 흑백은 끄고, 뽀샤시는 그대로 둠 */
+  $('#btnWatercolor').addEventListener('click', () => { Object.assign(state.adjust, WATERCOLOR, { mono: false }); syncAdjustUI(); renderAdjust(); });
   $('#btnAdjustReset').addEventListener('click', () => { state.adjust = DEFAULT_ADJUST(); syncAdjustUI(); renderAdjust(); });
   $('#btnAdjustBack').addEventListener('click', () => show('pick'));
   $('#btnAdjustNext').addEventListener('click', () => show(layout().special ? 'frame' : 'decorate'));
