@@ -117,13 +117,71 @@ const IMG_FRAMES = {
   nrm_4p_tea: { name: '노말 4', sub: '4컷 엽서형 · 특별 프레임', cuts: 4, kind: '4p', group: 'normal', file: 'assets/nrm_4p_tea', w: 656, h: 960, scale: 2, transparent: true, special: true,
     slots: [{ x: 44, y: 99, w: 271, h: 402 }, { x: 343, y: 99, w: 271, h: 402 }, { x: 45, y: 528, w: 271, h: 377 }, { x: 343, y: 528, w: 271, h: 377 }],
     pieces: [[4, 59, 351, 482], [303, 59, 351, 482], [5, 488, 351, 457], [303, 488, 351, 457]] },
+  /* 졸업식: 조각 그림(_piece)은 따로 두지 않고 프레임에서 바로 잘라 씀. fields = 이름·날짜를 적는 줄의 위치 */
+  grad_2_cert: { name: '졸업 증서', sub: '2컷 · 졸업식 · 글자 입력', cuts: 2, kind: '2', group: 'grad', file: 'assets/grad_2_cert', ext: '_frame.webp', w: 467, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 66, y: 170, w: 335, h: 425 }, { x: 66, y: 622, w: 335, h: 425 }],
+    fields: [{ key: 'name', x: 141, w: 167, y: 1105 }, { key: 'date', x: 130, w: 154, y: 1147 }] },
+  grad_2_coral: { name: '코랄 꽃', sub: '2컷 · 졸업식', cuts: 2, kind: '2', group: 'grad', file: 'assets/grad_2_coral', ext: '_frame.webp', w: 520, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 51, y: 55, w: 418, h: 532 }, { x: 51, y: 618, w: 418, h: 531 }] },
+  grad_2_pink: { name: '핑크 스케치', sub: '2컷 · 졸업식', cuts: 2, kind: '2', group: 'grad', file: 'assets/grad_2_pink', ext: '_frame.webp', w: 487, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 65, y: 96, w: 357, h: 487 }, { x: 65, y: 627, w: 357, h: 487 }] },
+  grad_2_blue: { name: '하늘 스케치', sub: '2컷 · 졸업식', cuts: 2, kind: '2', group: 'grad', file: 'assets/grad_2_blue', ext: '_frame.webp', w: 543, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 52, y: 76, w: 438, h: 506 }, { x: 52, y: 617, w: 438, h: 504 }] },
+  grad_2_cream: { name: '아이보리 스케치', sub: '2컷 · 졸업식', cuts: 2, kind: '2', group: 'grad', file: 'assets/grad_2_cream', ext: '_frame.webp', w: 543, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 52, y: 76, w: 438, h: 506 }, { x: 52, y: 617, w: 438, h: 504 }] },
+  grad_2_doodle: { name: '손그림', sub: '2컷 · 졸업식', cuts: 2, kind: '2', group: 'grad', file: 'assets/grad_2_doodle', ext: '_frame.webp', w: 612, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 50, y: 50, w: 512, h: 512 }, { x: 50, y: 665, w: 512, h: 511 }] },
+  grad_3_cert: { name: '졸업 증서', sub: '3컷 · 졸업식 · 글자 입력', cuts: 3, kind: '3', group: 'grad', file: 'assets/grad_3_cert', ext: '_frame.webp', w: 462, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 65, y: 177, w: 333, h: 279 }, { x: 65, y: 480, w: 333, h: 279 }, { x: 65, y: 783, w: 333, h: 279 }],
+    fields: [{ key: 'date', x: 267, w: 128, y: 1167 }] },
+  grad_3_coral: { name: '코랄 꽃', sub: '3컷 · 졸업식', cuts: 3, kind: '3', group: 'grad', file: 'assets/grad_3_coral', ext: '_frame.webp', w: 520, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 51, y: 46, w: 419, h: 319 }, { x: 51, y: 394, w: 419, h: 319 }, { x: 51, y: 742, w: 419, h: 319 }] },
+  grad_3_pink: { name: '핑크 스케치', sub: '3컷 · 졸업식', cuts: 3, kind: '3', group: 'grad', file: 'assets/grad_3_pink', ext: '_frame.webp', w: 488, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 64, y: 95, w: 360, h: 311 }, { x: 64, y: 449, w: 360, h: 311 }, { x: 64, y: 803, w: 360, h: 311 }] },
+  grad_3_blue: { name: '하늘 스케치', sub: '3컷 · 졸업식', cuts: 3, kind: '3', group: 'grad', file: 'assets/grad_3_blue', ext: '_frame.webp', w: 543, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 52, y: 76, w: 439, h: 326 }, { x: 52, y: 436, w: 439, h: 326 }, { x: 52, y: 795, w: 439, h: 326 }] },
+  grad_3_cream: { name: '아이보리 스케치', sub: '3컷 · 졸업식', cuts: 3, kind: '3', group: 'grad', file: 'assets/grad_3_cream', ext: '_frame.webp', w: 544, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 53, y: 75, w: 439, h: 326 }, { x: 53, y: 435, w: 439, h: 326 }, { x: 53, y: 795, w: 439, h: 326 }] },
+  grad_3_doodle: { name: '손그림', sub: '3컷 · 졸업식', cuts: 3, kind: '3', group: 'grad', file: 'assets/grad_3_doodle', ext: '_frame.webp', w: 612, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 53, y: 52, w: 508, h: 340 }, { x: 53, y: 442, w: 508, h: 340 }, { x: 53, y: 832, w: 508, h: 341 }] },
+  grad_4v_cert: { name: '졸업 증서', sub: '4컷 세로 · 졸업식 · 글자 입력', cuts: 4, kind: '4v', group: 'grad', file: 'assets/grad_4v_cert', ext: '_frame.webp', w: 454, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 61, y: 142, w: 331, h: 227 }, { x: 61, y: 390, w: 331, h: 227 }, { x: 61, y: 638, w: 331, h: 227 }, { x: 61, y: 886, w: 331, h: 227 }],
+    fields: [{ key: 'name', x: 256, w: 136, y: 1179 }] },
+  grad_4v_coral: { name: '코랄 꽃', sub: '4컷 세로 · 졸업식', cuts: 4, kind: '4v', group: 'grad', file: 'assets/grad_4v_coral', ext: '_frame.webp', w: 520, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 61, y: 45, w: 399, h: 257 }, { x: 61, y: 326, w: 399, h: 257 }, { x: 61, y: 608, w: 399, h: 257 }, { x: 61, y: 889, w: 399, h: 257 }] },
+  grad_4v_pink: { name: '핑크 스케치', sub: '4컷 세로 · 졸업식', cuts: 4, kind: '4v', group: 'grad', file: 'assets/grad_4v_pink', ext: '_frame.webp', w: 487, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 65, y: 75, w: 357, h: 239 }, { x: 65, y: 348, w: 357, h: 238 }, { x: 65, y: 620, w: 357, h: 239 }, { x: 65, y: 893, w: 357, h: 239 }] },
+  grad_4v_blue: { name: '하늘 스케치', sub: '4컷 세로 · 졸업식', cuts: 4, kind: '4v', group: 'grad', file: 'assets/grad_4v_blue', ext: '_frame.webp', w: 543, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 53, y: 66, w: 438, h: 250 }, { x: 53, y: 338, w: 438, h: 250 }, { x: 53, y: 610, w: 438, h: 250 }, { x: 53, y: 882, w: 438, h: 251 }] },
+  grad_4v_cream: { name: '아이보리 스케치', sub: '4컷 세로 · 졸업식', cuts: 4, kind: '4v', group: 'grad', file: 'assets/grad_4v_cream', ext: '_frame.webp', w: 544, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 53, y: 65, w: 439, h: 250 }, { x: 53, y: 337, w: 439, h: 250 }, { x: 53, y: 610, w: 439, h: 250 }, { x: 53, y: 882, w: 439, h: 250 }] },
+  grad_4v_doodle: { name: '손그림', sub: '4컷 세로 · 졸업식', cuts: 4, kind: '4v', group: 'grad', file: 'assets/grad_4v_doodle', ext: '_frame.webp', w: 438, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 31, y: 32, w: 375, h: 272 }, { x: 31, y: 323, w: 375, h: 273 }, { x: 31, y: 615, w: 375, h: 273 }, { x: 31, y: 907, w: 375, h: 273 }] },
+  grad_4v_navy: { name: '네이비 파티', sub: '4컷 세로 · 졸업식', cuts: 4, kind: '4v', group: 'grad', file: 'assets/grad_4v_navy', ext: '_frame.webp', w: 413, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 29, y: 31, w: 356, h: 250 }, { x: 29, y: 304, w: 356, h: 250 }, { x: 29, y: 577, w: 356, h: 250 }, { x: 29, y: 850, w: 356, h: 250 }] },
+  grad_4p_cert: { name: '졸업 증서', sub: '4컷 엽서형 · 졸업식 · 글자 입력', cuts: 4, kind: '4p', group: 'grad', file: 'assets/grad_4p_cert', ext: '_frame.webp', w: 855, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 83, y: 192, w: 334, h: 402 }, { x: 439, y: 192, w: 334, h: 402 }, { x: 83, y: 616, w: 334, h: 401 }, { x: 439, y: 616, w: 334, h: 401 }],
+    fields: [{ key: 'name', x: 204, w: 248, y: 1087 }, { key: 'date', x: 190, w: 262, y: 1140 }, { key: 'no', x: 160, w: 292, y: 1192 }] },
+  grad_4p_coral: { name: '코랄 꽃', sub: '4컷 엽서형 · 졸업식', cuts: 4, kind: '4p', group: 'grad', file: 'assets/grad_4p_coral', ext: '_frame.webp', w: 834, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 67, y: 155, w: 340, h: 471 }, { x: 428, y: 155, w: 341, h: 471 }, { x: 67, y: 648, w: 340, h: 470 }, { x: 428, y: 648, w: 341, h: 470 }] },
+  grad_4p_pink: { name: '핑크 스케치', sub: '4컷 엽서형 · 졸업식', cuts: 4, kind: '4p', group: 'grad', file: 'assets/grad_4p_pink', ext: '_frame.webp', w: 853, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 76, y: 118, w: 329, h: 477 }, { x: 448, y: 118, w: 329, h: 477 }, { x: 76, y: 639, w: 329, h: 476 }, { x: 448, y: 639, w: 329, h: 476 }] },
+  grad_4p_blue: { name: '하늘 스케치', sub: '4컷 엽서형 · 졸업식', cuts: 4, kind: '4p', group: 'grad', file: 'assets/grad_4p_blue', ext: '_frame.webp', w: 876, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 66, y: 96, w: 362, h: 490 }, { x: 450, y: 96, w: 362, h: 490 }, { x: 66, y: 609, w: 362, h: 489 }, { x: 450, y: 609, w: 362, h: 489 }] },
+  grad_4p_cream: { name: '아이보리 스케치', sub: '4컷 엽서형 · 졸업식', cuts: 4, kind: '4p', group: 'grad', file: 'assets/grad_4p_cream', ext: '_frame.webp', w: 875, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 65, y: 96, w: 362, h: 489 }, { x: 449, y: 96, w: 362, h: 489 }, { x: 65, y: 609, w: 362, h: 489 }, { x: 449, y: 609, w: 362, h: 489 }] },
+  grad_4p_doodle: { name: '손그림', sub: '4컷 엽서형 · 졸업식', cuts: 4, kind: '4p', group: 'grad', file: 'assets/grad_4p_doodle', ext: '_frame.webp', w: 858, h: 1280, scale: 1.5, transparent: true, special: true,
+    slots: [{ x: 45, y: 196, w: 377, h: 413 }, { x: 436, y: 196, w: 377, h: 413 }, { x: 45, y: 623, w: 377, h: 413 }, { x: 436, y: 623, w: 377, h: 413 }] },
 };
 const IMG_SCALE = 3;
 function buildImageLayout(id) {
-  const f = IMG_FRAMES[id], S = f.scale || IMG_SCALE;
+  const f = IMG_FRAMES[id], S = f.scale || IMG_SCALE, M = Math.round(f.h * .042);
+  // 조각 위치가 없으면 칸 둘레로 조금 넓힌 영역을 사용 (프레임 밖으로는 나가지 않게)
+  const pieces = f.pieces || f.slots.map(s => { const x = Math.max(0, s.x - M), y = Math.max(0, s.y - M); return [x, y, Math.min(f.w, s.x + s.w + M) - x, Math.min(f.h, s.y + s.h + M) - y]; });
   return { id, name: f.name, sub: f.sub, cuts: f.cuts, kind: 'image', image: f.file, w: f.w * S, h: f.h * S, side: 0, gap: 0,
     slots: f.slots.map(s => ({ x: s.x * S, y: s.y * S, w: s.w * S, h: s.h * S })), header: null, caption: null,
-    transparent: !!f.transparent, special: !!f.special, pieces: (f.pieces || []).map(p => p.map(v => v * S)) };
+    transparent: !!f.transparent, special: !!f.special, pieces: pieces.map(p => p.map(v => v * S)), cutPieces: !f.pieces, scale: S,
+    fields: (f.fields || []).map(d => ({ key: d.key, x: d.x * S, y: d.y * S, w: d.w * S })) };
 }
 /* 컷 유형: 2컷 · 3컷 · 4컷 세로(4v) · 4컷 엽서형(4p). 2컷은 아직 프레임이 없어서 '준비 중'으로 보여요 */
 const KINDS = [
@@ -179,6 +237,7 @@ const state = {
   selection: [],       // 고른 사진 인덱스 (클릭 순서 = 슬롯 순서)
   adjust: DEFAULT_ADJUST(),
   deco: DEFAULT_DECO(),
+  fields: { name: '', date: '', no: '' },   // 졸업 증서에 적는 글자 (시작할 때 날짜는 오늘로 채움)
   stickers: [],        // [{ id, type, x, y, size, rot }] (프레임 좌표)
   copies: 1,           // 학생이 고른 인쇄 장수
   finalBlob: null, finalUrl: null,
@@ -623,7 +682,7 @@ function frameColors(styleId, bg) {
 }
 function renderFrame(canvas, { L, scale, photos, adjust, deco, stickers = [], preview = false }) {
   canvas.width = Math.round(L.w * scale); canvas.height = Math.round(L.h * scale);
-  if (L.image) return renderImageFrame(canvas, { L, scale, photos, adjust, stickers, preview });
+  if (L.image) return renderImageFrame(canvas, { L, scale, photos, adjust, stickers, preview, fields: deco === state.deco ? state.fields : null });
   const x = canvas.getContext('2d'); const st = STYLES[deco.style] || STYLES.classic;
   const C = frameColors(deco.style, deco.color);
   x.save(); x.scale(scale, scale);
@@ -689,7 +748,7 @@ function loadFrameOnce(f) {
     const im = new Image();
     im.onload = () => { IMG_CACHE[f.file] = im; res(); };
     im.onerror = () => res();
-    im.src = f.file + '_frame.png';
+    im.src = f.file + (f.ext || '_frame.png');
   });
 }
 /* kindId를 주면 그 모양의 그림 프레임만 기다리고, 나머지는 뒤에서 조용히 받음 (첫 화면 대기 최소화) */
@@ -700,7 +759,22 @@ async function loadImageAssets(kindId) {
   await Promise.all(all.filter(f => f.kind === kindId).map(loadFrameOnce));
   setTimeout(() => all.forEach(loadFrameOnce), 0);
 }
-function renderImageFrame(canvas, { L, scale, photos, adjust, stickers = [], preview = false }) {
+/* 졸업 증서의 Name · Date · No. 줄 위에 입력한 글자를 씀 (길면 글자를 줄여서 줄 안에 맞춤) */
+const FIELD_INFO = { name: { label: '이름 (Name)', type: 'text', max: 12, hint: '예) 김하늘' }, date: { label: '날짜 (Date)', type: 'date' }, no: { label: '번호 (No.)', type: 'text', max: 14, hint: '예) 제 6-3-12 호' } };
+const FIELD_FONT = 'Nanum Pen Script';
+const todayISO = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+const DEFAULT_FIELDS = () => ({ name: '', date: todayISO(), no: '' });
+const fieldText = (key, v) => (key === 'date' ? String(v || '').replace(/-/g, '. ') : String(v || '').trim());
+function drawFields(x, L, values) {
+  L.fields.forEach(f => {
+    const t = fieldText(f.key, values[f.key]); if (!t) return;
+    let size = 54; const set = () => { x.font = `400 ${size}px "${FIELD_FONT}", "Gaegu", sans-serif`; };
+    x.save(); x.fillStyle = '#26262B'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; set();
+    while (size > 20 && x.measureText(t).width > f.w - 8) { size -= 2; set(); }
+    x.fillText(t, f.x + f.w / 2, f.y - 9); x.restore();
+  });
+}
+function renderImageFrame(canvas, { L, scale, photos, adjust, stickers = [], preview = false, fields = null }) {
   const x = canvas.getContext('2d'); x.save(); x.scale(scale, scale);
   const frame = IMG_CACHE[L.image];
   const drawFrame = () => { if (frame) x.drawImage(frame, 0, 0, L.w, L.h); else { x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, L.w, L.h); } };
@@ -711,6 +785,7 @@ function renderImageFrame(canvas, { L, scale, photos, adjust, stickers = [], pre
     else if (preview) { x.fillStyle = 'rgba(39,39,45,.12)'; x.fillRect(s.x, s.y, s.w, s.h); }
   });
   if (L.transparent) drawFrame(); // 투명 칸 프레임: 사진 위에 프레임 (칸을 침범한 부분이 사진 앞에 보임)
+  if (fields && L.fields?.length) drawFields(x, L, fields);
   stickers.forEach(stk => drawSticker(x, stk));
   x.restore();
   return canvas;
@@ -729,7 +804,20 @@ function ensureCutOverlay() {
 function setCutOverlay(k) {
   const L = layout(), ov = ensureCutOverlay();
   if (!L.image) { ov.hidden = true; return; }
-  cutIdx = k; ov.src = `${L.image}_piece${k + 1}.png`; ov.hidden = false; placeCutOverlay();
+  const src = L.cutPieces ? cutPiece(L, k) : `${L.image}_piece${k + 1}.png`;
+  if (!src) { ov.hidden = true; return; }
+  cutIdx = k; ov.src = src; ov.hidden = false; placeCutOverlay();
+}
+/* 조각 그림이 없는 프레임: 큰 프레임에서 칸 주변만 잘라 만듦 (한 번 만든 것은 기억) */
+const PIECE_CACHE = {};
+function cutPiece(L, k) {
+  const key = L.id + k, im = IMG_CACHE[L.image], pc = L.pieces[k];
+  if (PIECE_CACHE[key]) return PIECE_CACHE[key];
+  if (!im || !pc) return '';
+  const [px, py, pw, ph] = pc.map(v => v / L.scale), c = document.createElement('canvas');
+  c.width = Math.round(pw); c.height = Math.round(ph);
+  c.getContext('2d').drawImage(im, px, py, pw, ph, 0, 0, c.width, c.height);
+  return (PIECE_CACHE[key] = c.toDataURL('image/png'));
 }
 function placeCutOverlay() {
   const ov = $('#cutOverlay'); if (!ov || ov.hidden) return;
@@ -1014,7 +1102,7 @@ async function enterLayoutPaged(keepTab) {
   top.style.cssText = 'grid-column:1/-1;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px';
   const tabs = document.createElement('div');
   tabs.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center';
-  [['default', '기본 프레임'], ['xmas', '특별 · 크리스마스'], ['normal', '특별 · 노말']].forEach(([id, name]) => {
+  [['default', '기본 프레임'], ['xmas', '특별 · 크리스마스'], ['grad', '특별 · 졸업식'], ['normal', '특별 · 노말']].forEach(([id, name]) => {
     const on = tab === id, t = document.createElement('button');
     t.type = 'button'; t.textContent = name;
     t.style.cssText = `padding:8px 16px;border-radius:999px;font-weight:700;cursor:pointer;border:2px solid ${on ? '#C98B88' : '#E5DADA'};background:${on ? '#EBC4C2' : '#fff'}`;
@@ -1024,7 +1112,7 @@ async function enterLayoutPaged(keepTab) {
   top.appendChild(tabs);
   const hint = document.createElement('p');
   hint.style.cssText = 'margin:0;color:var(--muted);font-size:14px;text-align:center';
-  hint.textContent = '기본 버전만 프레임 색을 바꾸거나 문구를 수정할 수 있어요'; 
+  hint.textContent = tab === 'grad' ? '졸업 증서 프레임은 보정 다음 단계에서 이름·날짜를 넣을 수 있어요' : '기본 버전만 프레임 색을 바꾸거나 문구를 수정할 수 있어요';
   top.appendChild(hint);
   grid.appendChild(top);
 
@@ -1074,7 +1162,7 @@ async function enterLayoutPaged(keepTab) {
 function specialTabBar() {
   const bar = document.createElement('div');
   bar.style.cssText = 'grid-column:1/-1;display:flex;gap:8px;margin:4px 0 6px';
-  [['xmas', '크리스마스'], ['normal', '노말']].forEach(([id, name]) => {
+  [['xmas', '크리스마스'], ['grad', '졸업식'], ['normal', '노말']].forEach(([id, name]) => {
     const on = (state.specialTab || 'xmas') === id;
     const t = document.createElement('button');
     t.type = 'button'; t.textContent = name;
@@ -1416,7 +1504,26 @@ function enterFrameChoice() {
   $('#frameName').textContent = `${L.name} · ${L.sub}`;
   $('#frameDefaultName').textContent = base ? `${base.name} · 글자와 색을 바꿔 꾸밀 수 있어요` : '기본 프레임 준비 중';
   $('#btnFrameDefault').disabled = !base;
+  buildFieldInputs(L);
+  drawFrameChoice(L);
+}
+function drawFrameChoice(L) {
   scheduleRender('frame', () => renderFrame($('#framePreview'), { L, scale: previewScale(L), photos: slotPhotos(), adjust: state.adjust, deco: state.deco, preview: true }));
+}
+/* 졸업 증서: 이름·날짜·번호 입력칸 (그 프레임에 있는 줄만 보여줌) */
+function buildFieldInputs(L) {
+  const box = $('#frameFields'), rows = $('#frameFieldRows');
+  box.hidden = !L.fields?.length; rows.innerHTML = ''; if (box.hidden) return;
+  L.fields.forEach(({ key }) => {
+    const info = FIELD_INFO[key], lab = document.createElement('label'), inp = document.createElement('input');
+    lab.style.cssText = 'display:grid;gap:6px;font-weight:700;font-size:14px';
+    inp.className = 'text-input'; inp.type = info.type; inp.id = 'field_' + key; inp.value = state.fields[key]; inp.autocomplete = 'off';
+    if (info.max) inp.maxLength = info.max; if (info.hint) inp.placeholder = info.hint;
+    inp.addEventListener('input', () => { state.fields[key] = inp.value; ensureFont(FIELD_FONT, 400, fieldText(key, inp.value)).then(() => drawFrameChoice(L)); });
+    lab.append(info.label, inp); rows.appendChild(lab);
+  });
+  const all = L.fields.map(f => fieldText(f.key, state.fields[f.key])).join('') + '0123456789. ';
+  ensureFont(FIELD_FONT, 400, all).then(() => drawFrameChoice(L));
 }
 /* 특별 프레임 → 같은 컷 수의 기본 프레임으로 (원래 특별 프레임은 기억해 둠 → '되돌리기'로 복귀) */
 function switchToDefault() {
@@ -1549,7 +1656,7 @@ async function enterSend() {
   $('#demoNotice').hidden = MODE !== 'local' || SAVE_ONLY;
   $('#btnSend').disabled = true; $('#btnSend').textContent = '완성본 만드는 중…';
   const f = fontById(state.deco.font);
-  await Promise.all([BASE_FONTS_READY, ensureFont(f.id, f.weight, state.deco.text || '가')]);
+  await Promise.all([BASE_FONTS_READY, ensureFont(f.id, f.weight, state.deco.text || '가'), ensureFont(FIELD_FONT, 400, Object.values(state.fields).join('') + '0123456789. ')]);
   const L = layout(), c = document.createElement('canvas');
   renderFrame(c, { L, scale: EXPORT_SCALE, photos: slotPhotos(), adjust: state.adjust, deco: state.deco, stickers: state.stickers });
   // 선생님께 보내기: JPEG로 용량을 줄임 / 저장 모드: PNG로 저장 (PDF는 저장할 때 따로 만듦)
@@ -1700,7 +1807,7 @@ function resetAll() {
   if (state.finalUrl) URL.revokeObjectURL(state.finalUrl);
   Object.assign(state, {
     layoutId: null, origLayoutId: null, setA: null, setB: null, retakeUsed: false, shootingFor: 'A', compareChoice: null,
-    confirmed: null, selection: [], adjust: DEFAULT_ADJUST(), deco: DEFAULT_DECO(), stickers: [],
+    confirmed: null, selection: [], adjust: DEFAULT_ADJUST(), deco: DEFAULT_DECO(), fields: DEFAULT_FIELDS(), stickers: [],
     finalBlob: null, finalUrl: null, sending: false, sent: false, sendUid: null
   });
   ['#sendImg', '#doneImg'].forEach(s => $(s).removeAttribute('src'));
@@ -1829,6 +1936,7 @@ new ResizeObserver(syncTopbarH).observe($('#topbar')); // 상단 바 높이가 �
 initTeacher({ show, toast });
 renderHome();
 /* 주소로 들어온 값 처리: Google에서 돌아온 경우(state) / 학생 QR(c, k). 처리 후 주소창에서 지움 */
+state.fields = DEFAULT_FIELDS();
 const inParams = new URLSearchParams(location.search);
 if (MODE === 'remote' && inParams.get('state') && (inParams.get('code') || inParams.get('error'))) {
   history.replaceState(null, '', location.pathname);

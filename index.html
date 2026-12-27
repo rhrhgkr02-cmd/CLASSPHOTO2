@@ -31,10 +31,13 @@
     body.phone .action-bar { position:sticky; bottom:0; background:#F7F7F7; padding:10px 0; z-index:6; }
     html { overflow-x:hidden; }
     /* 보정 · 프레임 · 꾸미기: 위쪽 사진 미리보기는 고정, 아래 조작 패널만 스크롤 */
-    body.phone.split .work { display:flex; flex-direction:column; gap:14px; }
+    body.phone.split .work { display:flex; flex-direction:column; align-items:stretch; gap:14px; }
     body.phone.split .work-preview { position:sticky; top:var(--topbar-h,64px); z-index:5; order:-1; height:44dvh; min-height:0; margin:0 -16px; padding:8px 0; border-bottom:1px solid var(--silver); background:#F7F7F7; }
     body.phone.split .work-preview .preview-canvas { height:100% !important; width:auto !important; max-width:100% !important; max-height:100% !important; }
     body.phone.split .work-panel { position:relative; z-index:1; }
+    /* 프레임 화면: 이름·날짜 입력칸이 미리보기에 가리지 않게 */
+    body.phone.split[data-screen="frame"] .work-preview { height:38dvh; }
+    #frameFieldRows .text-input { scroll-margin-top:calc(var(--topbar-h,64px) + 40dvh + 48px); scroll-margin-bottom:110px; }
     /* 스티커 화면(휴대폰): 사진 비율 유지 — 높이를 정해서 맞추고 너비는 자동 */
     body.phone[data-screen="sticker"] .work-preview.sticker-preview { height:auto; min-height:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding:8px 0; }
     body.phone[data-screen="sticker"] .sticker-stage { display:inline-block; height:auto; }
@@ -287,7 +290,7 @@
       <div class="screen-head">
         <p class="eyebrow">STEP 01 — FRAME</p>
         <h2 id="layoutTitle">프레임 고르기</h2>
-        <p class="lead">마음에 드는 크리스마스 프레임을 고르면, 촬영할 때 컷마다 그 프레임이 카메라 화면에 보여요.</p>
+        <p class="lead">마음에 드는 프레임을 고르면, 촬영할 때 컷마다 그 프레임이 카메라 화면에 보여요.</p>
       </div>
       <p class="sel-timer" id="layoutTimer" hidden></p>
       <div class="layout-grid" id="layoutGrid"></div>
@@ -447,6 +450,10 @@
         <div class="work-panel card">
           <div class="panel-head"><span>지금 프레임</span></div>
           <p class="frame-now" id="frameName"></p>
+          <div id="frameFields" hidden style="margin:0 0 16px;padding:14px;border-radius:14px;background:var(--pink-soft)">
+            <p style="margin:0 0 10px;font-size:14px;line-height:1.6;word-break:keep-all">✍️ 졸업 증서에 들어갈 글자를 적어 주세요. 비워 두면 빈 줄로 인쇄돼서 손으로 쓸 수 있어요.</p>
+            <div id="frameFieldRows" style="display:grid;gap:12px"></div>
+          </div>
           <button class="btn btn-primary btn-lg" id="btnFrameKeep" type="button">✦ 이 특별 프레임 그대로 쓰기<small>바로 스티커 붙이러 가기</small></button>
           <button class="btn btn-ghost btn-lg" id="btnFrameDefault" type="button">기본 프레임으로 바꾸고 꾸미기<small id="frameDefaultName"></small></button>
         </div>
